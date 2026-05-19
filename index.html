@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Perspective | Daily Journal</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✒️</text></svg>">
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-body: #f9fafb;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --accent: #2563eb;
+            --border: 1px solid #e5e7eb;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-body); color: var(--text-main); font-family: 'DM Sans', sans-serif; line-height: 1.6; }
+        a { text-decoration: none; color: inherit; cursor: pointer; transition: 0.2s; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+        /* NAV */
+        nav { padding: 2rem 0; display: flex; justify-content: space-between; align-items: center; border-bottom: var(--border); }
+        .brand { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; }
+        .social-links { display: flex; gap: 1rem; color: var(--text-muted); font-size: 0.9rem; }
+
+        /* HERO */
+        .hero { padding: 4rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3.5rem; line-height: 1.1; margin-bottom: 1.5rem; }
+        .hero-img { width: 100%; height: 400px; object-fit: cover; border-radius: 12px; background: #ddd; }
+        .btn-read { display: inline-block; border-bottom: 2px solid var(--accent); padding-bottom: 5px; font-weight: 700; margin-top: 1rem; }
+        
+        /* GRID */
+        .controls { margin: 3rem 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2.5rem; padding-bottom: 5rem; }
+        
+        .card { background: var(--bg-card); border: var(--border); border-radius: 12px; overflow: hidden; transition: 0.3s; cursor: pointer; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .card-img-wrap { height: 200px; background: #eee; }
+        .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+        .card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .card-meta { margin-top: auto; padding-top: 1rem; border-top: 1px solid #f3f4f6; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.98); z-index: 999; display: none; overflow-y: auto; }
+        .modal-container { max-width: 700px; margin: 4rem auto; padding: 0 2rem; animation: slideUp 0.4s ease; }
+        .close-btn { position: fixed; top: 2rem; right: 2rem; background: #f3f4f6; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; }
+        .reader-body { margin-top: 2rem; font-size: 1.1rem; color: #374151; }
+        .reader-body h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-top: 2rem; }
+        .reader-body img { max-width: 100%; border-radius: 8px; margin: 2rem 0; }
+
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @media(max-width: 768px) { .hero { grid-template-columns: 1fr; text-align: center; } }
+    </style>
+</head>
+<body>
+
+    <nav class="container">
+        <div class="brand">The Perspective.</div>
+        <div class="social-links">
+            <a href="#">Twitter</a>
+            <a href="#">Instagram</a>
+        </div>
+    </nav>
+
+    <header class="container hero">
+        <div class="hero-content">
+            <span style="color:var(--accent); font-weight:700; letter-spacing:1px; text-transform:uppercase; font-size:0.8rem;">Featured Story</span>
+            <h1 id="hero-title">Loading...</h1>
+            <p id="hero-desc" style="color:var(--text-muted);">...</p>
+            <a id="hero-btn" class="btn-read">Read Full Story &rarr;</a>
+        </div>
+        <img id="hero-img" src="" class="hero-img" alt="Featured">
+    </header>
+
+    <div class="container controls">
+        <div style="display:flex; gap:1rem;">
+            <button onclick="renderPosts('all')" style="border:none; background:none; cursor:pointer; font-weight:bold;">Latest</button>
+            <button onclick="renderPosts('Tech')" style="border:none; background:none; cursor:pointer; color:var(--text-muted);">Tech</button>
+            <button onclick="renderPosts('Life')" style="border:none; background:none; cursor:pointer; color:var(--text-muted);">Life</button>
+        </div>
+        <input type="text" id="search" placeholder="Search..." style="padding:0.5rem; border:var(--border); border-radius:4px;">
+    </div>
+
+    <main class="container grid" id="post-grid"></main>
+
+    <div class="modal-overlay" id="modal">
+        <button class="close-btn" onclick="closeModal()">✕</button>
+        <div class="modal-container">
+            <span id="m-cat" style="color:var(--accent); font-weight:bold; text-transform:uppercase;"></span>
+            <h1 id="m-title" style="font-family:'Playfair Display', serif; font-size:3rem; line-height:1.1; margin:1rem 0;"></h1>
+            <img id="m-img" src="" style="width:100%; height:350px; object-fit:cover; border-radius:8px;">
+            <div id="m-body" class="reader-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // ✅ 1. DATA WITH RELIABLE 'PICSUM' IMAGES
+        const posts = [
+            {
+                id: 1,
+                title: "The Silence of Morning",
+                category: "Life",
+                image: "https://picsum.photos/id/10/800/600", // Nature/Forest
+                excerpt: "Why waking up at 5am changes everything about your focus.",
+                content: "# The 5AM Club\n\nIt is not about losing sleep. It is about gaining time.\n\n## The Peace\nNo emails. No calls. Just you and your thoughts."
+            },
+            {
+                id: 2,
+                title: "Minimalist Workspace",
+                category: "Tech",
+                image: "https://picsum.photos/id/1/800/600", // Laptop/Tech
+                excerpt: "A clean desk means a clean mind. Here is my setup.",
+                content: "# Desk Setup 2026\n\n* Ultrawide Monitor\n* Mechanical Keyboard\n* No clutter\n\n> \"Simplicity is the ultimate sophistication.\""
+            },
+            {
+                id: 3,
+                title: "Solo Travel Guide",
+                category: "Life",
+                image: "https://picsum.photos/id/15/800/600", // Waterfall/Nature
+                excerpt: "Traveling alone isn't lonely, it is liberating.",
+                content: "# Kyoto Solo Trip\n\nWalking the streets of Gion without a map was the best decision I ever made."
+            },
+            {
+                id: 4,
+                title: "The Perfect Coffee",
+                category: "Life",
+                image: "https://picsum.photos/id/42/800/600", // Coffee
+                excerpt: "Pour over vs French press: The ultimate showdown.",
+                content: "# Coffee Science\n\nStop buying instant coffee. Get a V60 and change your life."
+            }
+        ];
+
+        // ✅ 2. INITIALIZE HERO SECTION SAFELY
+        const heroPost = posts[0];
+        document.getElementById('hero-title').innerText = heroPost.title;
+        document.getElementById('hero-desc').innerText = heroPost.excerpt;
+        document.getElementById('hero-img').src = heroPost.image;
+        // Attach click event via JS to ensure it finds the function
+        document.getElementById('hero-btn').onclick = function() { openReader(heroPost); };
+
+        // ✅ 3. RENDER GRID
+        const grid = document.getElementById('post-grid');
+        
+        function renderPosts(filter) {
+            grid.innerHTML = '';
+            const filtered = filter === 'all' ? posts : posts.filter(p => p.category === filter);
+            
+            filtered.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => openReader(post);
+                card.innerHTML = `
+                    <div class="card-img-wrap"><img src="${post.image}"></div>
+                    <div class="card-body">
+                        <span style="color:var(--accent); font-size:0.8rem; font-weight:bold; text-transform:uppercase;">${post.category}</span>
+                        <h3>${post.title}</h3>
+                        <p style="color:var(--text-muted); font-size:0.9rem;">${post.excerpt}</p>
+                        <div class="card-meta"><span>Feb 2026</span><span>5 min read</span></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ✅ 4. READER LOGIC
+        const modal = document.getElementById('modal');
+        
+        function openReader(post) {
+            document.getElementById('m-cat').innerText = post.category;
+            document.getElementById('m-title').innerText = post.title;
+            document.getElementById('m-img').src = post.image;
+            document.getElementById('m-body').innerHTML = marked.parse(post.content);
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Search logic
+        document.getElementById('search').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const results = posts.filter(p => p.title.toLowerCase().includes(term));
+            
+            grid.innerHTML = '';
+            results.forEach(post => {
+                // Re-use render logic simplified for search
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => openReader(post);
+                card.innerHTML = `
+                    <div class="card-img-wrap"><img src="${post.image}"></div>
+                    <div class="card-body">
+                        <h3>${post.title}</h3>
+                        <p>${post.excerpt}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        });
+
+        // Start
+        renderPosts('all');
+
+    </script>
+</body>
+</html>
